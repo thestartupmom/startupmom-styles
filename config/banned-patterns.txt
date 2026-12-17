@@ -1,0 +1,13 @@
+# One extended regex per line. FAIL: blocks the release. WARN: needs a human look.
+FAIL:love,?[[:space:]]*Meg
+FAIL:xoxo,?[[:space:]]*Meg
+FAIL:Lorem ipsum
+FAIL:(Jane|John) (Doe|D\.)
+FAIL:Customer Name Here
+WARN:guaranteed (income|results|sales|money)
+WARN:passive income
+WARN:quit your (9|nine)[- ]to[- ](5|five)
+WARN:make \$[0-9][0-9,]*[kK]? (a|per) (month|day|week)
+WARN:(100%|fully) (automatic|automated|accurate)
+WARN:replaces? your (accountant|CPA|editor|lawyer)
+WARN:★★★★★

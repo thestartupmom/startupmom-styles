@@ -1,0 +1,39 @@
+# Gitleaks config for Meg's repos. Extends the default rules with her own secret types.
+# Always run with --redact so values are never printed.
+title = "startup-mom-release-gate"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "product-json-update-url"
+description = "product.json update_url or course_guide_url holding a real URL (repos must hold a placeholder)"
+regex = '''"(update_url|course_guide_url)"\s*:\s*"(https?://[^"]{8,})"'''
+secretGroup = 2
+keywords = ["update_url", "course_guide_url"]
+
+[[rules]]
+id = "tokenized-url"
+description = "URL carrying a token, key or signature in the query string"
+regex = '''https?://[^\s"'<>]+[?&](token|access_token|key|sig|signature|auth)=([A-Za-z0-9_\-\.%]{16,})'''
+secretGroup = 2
+keywords = ["token=", "key=", "sig=", "signature=", "auth="]
+
+[[rules]]
+id = "simplefin-access-url"
+description = "SimpleFIN access URL (embeds bank-feed credentials)"
+regex = '''https://([^:\s/@]+:[^@\s/]+)@[^\s"'/]*simplefin[^\s"']*'''
+secretGroup = 1
+keywords = ["simplefin"]
+
+[[rules]]
+id = "simplefin-setup-token"
+description = "SimpleFIN setup token (base64 of an https claim URL) near the word simplefin"
+regex = '''(?i)simplefin[^\n]{0,80}?(aHR0cHM6Ly9[A-Za-z0-9+/=]{20,})'''
+secretGroup = 1
+keywords = ["simplefin"]
+
+[allowlist]
+description = "Placeholders that are safe to commit"
+regexes = ['''__SET_AT_BUILD__''', '''REPLACE_ME''', '''example\.com''']
+paths = ['''(^|/)\.gitleaks\.toml$''']

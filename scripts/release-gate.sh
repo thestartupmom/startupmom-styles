@@ -4,7 +4,7 @@
 # Logs go inside the .git folder, so they can never be committed or copied into a product zip.
 # --docs-links: check links in .md files only (repos where REPO-FIT.md says "Docs only").
 set -uo pipefail
-since=""; url=""; build=""; links_args=(--no-progress --offline)
+since=""; url=""; build=""; links_args=(--no-progress --offline --root-dir "$PWD")
 while [ $# -gt 0 ]; do case "$1" in --since) since="$2"; shift 2;; --url) url="$2"; shift 2;; --build) build="$2"; shift 2;; --docs-links) links_args+=(--extensions md); shift;; *) shift;; esac; done
 results=(); status=0
 logs="$(git rev-parse --absolute-git-dir)/release-gate"; mkdir -p "$logs"

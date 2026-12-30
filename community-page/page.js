@@ -186,16 +186,29 @@ CS.lessons = [
   $('#x').onclick = function () { peek.close(); }; peek.onclick = function (e) { if (e.target === peek) peek.close(); }; peek.onclose = function () { if (back) back.focus({ preventScroll: true }); };
 
   /* ---- fly in once ---- */
-  $$('.fly').forEach(function (e) { var k = [].indexOf.call(e.parentNode.children, e) % 3; e.style.setProperty('--d', k);  });
-  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' }); $$('.fly').forEach(function (e) { io.observe(e); });
+  var far = innerWidth <= 820 ? .4 : 1;
+  var from = function (sel, x, y) { $$(sel).forEach(function (e) { e.classList.add('fly'); e.style.setProperty('--fx', x * far + 'px'); e.style.setProperty('--fy', y + 'px'); e.fixed = 1; }); };
+  from('.day-h,.head,.who-h,#said h2,.sub,.subl,.r-copy>h2,.r-copy>.lead,.r-copy>.eyebrow,.faq-l>h2,#relief h2,.offer,.build', 0, 60);
+  from('.feat .f-pic,.app,.cam', -110, 0); from('.feat .f-copy,.sc-pic', 110, 0); from('.rev .f-pic', 110, 0); from('.rev .f-copy', -110, 0); from('#asks li', 90, 0);
+  $$('.job,.list button,.steps li,.faq details').forEach(function (e) { e.classList.add('fly'); });
+  $$('.fly').forEach(function (e) {
+    var k = [].indexOf.call(e.parentNode.children, e), row = e.matches('.job,.card,.folks li,.three li,.steps li,.shelf li'); if (e.fixed && !e.matches('#asks li')) return;
+    e.style.setProperty('--d', Math.min(e.matches('.shelf li,#asks li,.pains li') ? k : k % 3, 5));
+    if (row) { e.style.setProperty('--fx', [-46, 0, 46][k % 3] * far + 'px'); e.style.setProperty('--fr', [-2.5, 0, 2.5][k % 3] + 'deg'); }
+  });
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; var t = e.target; io.unobserve(t); t.classList.add('in-view'); setTimeout(function () { t.classList.remove('fly', 'in-view'); }, 2100); }); }, { rootMargin: '0px 0px -12% 0px' }); $$('.fly').forEach(function (e) { io.observe(e); });
+
+  /* the hero photos drift apart a little as she scrolls away */
+  var pa = $('.p-a'), pb = $('.p-b');
+  function drift() { var y = Math.min(scrollY, H * 1.1), m = W <= 820 ? .5 : 1; main.style.transform = 'translate3d(0,' + y * .07 * m + 'px,0)'; pa.style.transform = 'translate3d(' + -y * .05 * m + 'px,' + -y * .1 * m + 'px,0)'; pb.style.transform = 'translate3d(' + y * .02 * m + 'px,' + -y * .2 * m + 'px,0)'; }
 
   function tick() {
-    raf = 0; document.body.classList.toggle('past', scrollY > H * .8); scrub();
+    raf = 0; document.body.classList.toggle('past', scrollY > H * .8 && scrollY + innerHeight < root.scrollHeight - 420); drift(); scrub();
   }
   function wake() { if (live && !raf) raf = requestAnimationFrame(tick); }
   function measure() {
     var was = live; live = !matchMedia('(prefers-reduced-motion:reduce)').matches && innerHeight >= 540; root.classList.toggle('live', live); lanes(); W = innerWidth;
-    if (!live) { if (was) [main, bio, shot].forEach(function (e) { e.removeAttribute('style'); }); clips.forEach(function (e) { e.pause(); }); document.body.classList.add('past'); grid.classList.add('go'); move(1); open(cur < 0 ? 3 : cur); asks[0].classList.add('now'); return; }
+    if (!live) { if (was) [main, pa, pb, bio, shot].forEach(function (e) { e.removeAttribute('style'); }); clips.forEach(function (e) { e.pause(); }); document.body.classList.add('past'); grid.classList.add('go'); move(1); open(cur < 0 ? 3 : cur); asks[0].classList.add('now'); return; }
     var st = $('#open .stage'); W = st.clientWidth; H = st.clientHeight; var s = $('.o-spot'), b = { x: s.offsetLeft, y: s.offsetTop, w: s.offsetWidth, h: s.offsetHeight };
     if (W <= 820) { var free = H - copy.offsetTop - copy.offsetHeight; b.h = Math.max(90, Math.min(free - 34, W * .52)); b.y = Math.max(H - b.h - 20, copy.offsetTop + copy.offsetHeight + 18); }
     main.style.left = b.x + 'px'; main.style.top = b.y + 'px'; main.style.width = b.w + 'px'; main.style.height = b.h + 'px';
@@ -203,8 +216,8 @@ CS.lessons = [
   }
   addEventListener('scroll', wake, { passive: true });
   var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(measure, 120); });
-   document.fonts.ready.then(measure); measure();
+   document.fonts.ready.then(measure); measure(); window.smcOn = 1;
 })();
 
-/* a join button in the site nav, shown once she scrolls past the hero */
-(function () { var b = document.querySelector('.tsmn-burger'), l = document.querySelector('.tsmn-hdr .tsmn-login'); if (!b && !l) return; var a = document.createElement('a'); a.className = 'smc-join'; a.href = 'https://www.thestartupmom.com/offers/GeFPUsgV/checkout'; a.textContent = 'Join'; var c = a.cloneNode(true); if (l) { var w = document.createElement('span'); w.className = 'smc-ends'; l.before(w); w.append(l, a); } if (b) { b.before(c); var f = function () { c.style.display = b.offsetParent ? '' : 'none'; }; f(); addEventListener('resize', f); } })();
+/* a join button, shown once she scrolls past the hero. It sits outside the menu's layout */
+(function () { var b = document.querySelector('.tsmn-burger'), a = document.createElement('a'); a.className = 'smc-join smc-float'; a.href = 'https://www.thestartupmom.com/offers/GeFPUsgV/checkout'; a.innerHTML = 'Join the community'; document.body.appendChild(a); if (b) { var c = a.cloneNode(true); c.className = 'smc-join'; c.textContent = 'Join'; b.before(c); } })();

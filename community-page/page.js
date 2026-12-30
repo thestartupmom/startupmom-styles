@@ -219,5 +219,5 @@ CS.lessons = [
    document.fonts.ready.then(measure); measure(); window.smcOn = 1;
 })();
 
-/* a join button, shown once she scrolls past the hero. It sits outside the menu's layout */
-(function () { var b = document.querySelector('.tsmn-burger'), a = document.createElement('a'); a.className = 'smc-join smc-float'; a.href = 'https://www.thestartupmom.com/offers/GeFPUsgV/checkout'; a.innerHTML = 'Join the community'; document.body.appendChild(a); if (b) { var c = a.cloneNode(true); c.className = 'smc-join'; c.textContent = 'Join'; b.before(c); } })();
+/* phones: a join button beside the menu icon, shown after the hero */
+(function () { var b = document.querySelector('.tsmn-burger'), a; if (!b) return; a = document.createElement('a'); a.className = 'smc-join'; a.href = 'https://www.thestartupmom.com/offers/GeFPUsgV/checkout'; a.textContent = 'Join'; b.before(a); })();

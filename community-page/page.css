@@ -533,11 +533,10 @@
 [id^="section-smc_"] .section__overlay{display:none}
 /* the site menu, exactly as on every other page */
 .tsmn-item:not(:hover) a.tsmn-link,a.tsmn-login:not(:hover):not(:focus-visible),a.tsmn-login:not(:hover):not(:focus-visible) *,.tsmn-panel a:not(:hover) .tsmn-pname,.tsmn-mobile a.tsmn-mlink{color:#1e1e1e!important}
-/* join button: its own spot in the corner on a computer, beside the menu icon on a phone. It never moves the menu */
+/* join button: phones only, beside the menu icon. Computers use the button in each section */
 .smc-join{font:400 12px/1 'Cousine',monospace;letter-spacing:1px;text-transform:uppercase;text-decoration:none;color:#fff!important;background:#bd1b1b;border:1px solid #000;border-radius:100px;opacity:0;visibility:hidden;translate:0 14px;transition:opacity .3s,translate .45s cubic-bezier(.16,1,.3,1),visibility .3s}.past .smc-join{opacity:1;visibility:visible;translate:none}
-.smc-float{position:fixed;z-index:8000;bottom:26px;right:max(26px,calc((100vw - 1240px)/2 - 120px));font-size:14px;padding:18px 28px;box-shadow:0 14px 34px rgba(30,30,30,.22)}
 .tsmn-in>.smc-join{margin:0 6px 0 auto;padding:15px 18px}
-@media(max-width:900px){.smc-float{display:none}}@media(min-width:901px){.tsmn-in>.smc-join{display:none}}
+@media(min-width:901px){.smc-join{display:none}}
 @media(prefers-reduced-motion:reduce){.smc-join{transition:none}}
 /* the site footer, left aligned on this page and lined up with the content */
 section[data-reveal-offset="footer"]{border-top:1px solid #000!important}

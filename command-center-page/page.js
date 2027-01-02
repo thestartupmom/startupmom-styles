@@ -34,6 +34,7 @@ function waitlist(){
   if(!form||!box.showModal)return;
   const head=$('h2',box),mail=$('input[type=email]',box),sink=document.createElement('iframe'),note=document.createElement('p');let sent=false,slow;
   if(head){head.id='h-wait';box.setAttribute('aria-labelledby','h-wait')}
+  $$('[name^="g-recaptcha"]',form).forEach(e=>{e.tabIndex=-1;e.setAttribute('aria-label','Spam check, filled in by itself')});
   if(mail){mail.autocomplete='email';if(!mail.labels.length)mail.setAttribute('aria-label','Your email')}
   sink.name='cc-wait';sink.title='Waitlist';sink.tabIndex=-1;sink.setAttribute('aria-hidden','true');sink.style.cssText='position:absolute;width:0;height:0;border:0;visibility:hidden';
   const google=document.createElement('p');google.className='cc-google';google.innerHTML='Protected by reCAPTCHA. Google’s <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a> apply.';if($('[class*=recaptcha]',form))(form.parentElement||box).append(google);

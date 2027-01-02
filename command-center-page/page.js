@@ -36,6 +36,7 @@ function waitlist(){
   if(head){head.id='h-wait';box.setAttribute('aria-labelledby','h-wait')}
   if(mail){mail.autocomplete='email';if(!mail.labels.length)mail.setAttribute('aria-label','Your email')}
   sink.name='cc-wait';sink.title='Waitlist';sink.tabIndex=-1;sink.setAttribute('aria-hidden','true');sink.style.cssText='position:absolute;width:0;height:0;border:0;visibility:hidden';
+  const google=document.createElement('p');google.className='cc-google';google.innerHTML='Protected by reCAPTCHA. Google’s <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a> apply.';if($('[class*=recaptcha]',form))(form.parentElement||box).append(google);
   note.className='cc-note';note.setAttribute('role','status');form.append(note);
   const stuck=()=>{clearTimeout(slow);sent=false;note.innerHTML=`That didn’t go through. <a href="${SET.waitlistLink}">Join on this page</a> instead.`;$$('button[type=submit]',form).forEach(b=>b.disabled=false)};
   const done=()=>{clearTimeout(slow);sent=false;const d=document.createElement('div'),w=form.closest('.nova-block')||form.parentElement;if(head)head.removeAttribute('id');

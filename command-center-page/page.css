@@ -743,6 +743,8 @@ html:has(#modal-ccs_waitlist[open]){overflow:hidden;scrollbar-gutter:stable}
 #modal-ccs_waitlist :is(input,button,a):focus-visible{outline:3px solid #1e1e1e!important;outline-offset:3px}
 #modal-ccs_waitlist .disclaimer-text,#modal-ccs_waitlist [data-nova-role=form-disclaimer]{font:400 14px/1.45 'CCS Inter',sans-serif!important;color:#5d574c!important;text-align:center!important;margin:18px 0 0!important}
 #modal-ccs_waitlist input[name=website_url]{display:none!important}
+/* Google lets the floating badge go when the words are on the form. app.js adds them */
+#modal-ccs_waitlist:has(.cc-google) .grecaptcha-badge{visibility:hidden!important}#modal-ccs_waitlist .cc-google{font-size:12px;line-height:1.5;color:#5d574c;margin:10px 0 0}#modal-ccs_waitlist .cc-google a{color:inherit;text-decoration:underline}
 #modal-ccs_waitlist .cc-note:empty{display:none}#modal-ccs_waitlist .cc-note{margin:14px 0 0;font-size:15px}#modal-ccs_waitlist .cc-note a{color:#bd1b1b;text-decoration:underline}
 #modal-ccs_waitlist .cc-done{outline:none;padding:10px 0}#modal-ccs_waitlist .cc-done svg{width:66px;height:66px;margin:0 auto 20px;display:block;fill:none;stroke:#bd1b1b;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 #modal-ccs_waitlist .cc-done h2{margin-bottom:12px!important}#modal-ccs_waitlist .cc-done p{margin:0;color:#4d3b2d}

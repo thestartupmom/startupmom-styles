@@ -31,6 +31,9 @@ html{scroll-padding-top:calc(var(--bar) + 20px);-webkit-text-size-adjust:100%}
 :is(#ccs,.ccs) .logo sup{font-size:11px;vertical-align:super}
 :is(#ccs,.ccs) .nav-buy{display:inline-block;font:400 14px/1.4 var(--mono);letter-spacing:1px;text-transform:uppercase;text-decoration:none;color:#fff;background:var(--red);border:1px solid #000;border-radius:100px;padding:16px 28px;white-space:nowrap}
 :is(#ccs,.ccs) .nav-s{display:none}
+:is(#ccs,.ccs) .wl{display:none}
+.waitlist :is(#ccs,.ccs) .wl{display:inline}
+.waitlist :is(#ccs,.ccs) .bl{display:none}
 :is(#ccs,.ccs) .eyebrow{font:700 16px/1.4 'Clash Display',var(--sans);letter-spacing:.2em;text-transform:uppercase}
 :is(#ccs,.ccs) h1,:is(#ccs,.ccs) h2,:is(#ccs,.ccs) h3,:is(#ccs,.ccs) h4{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;text-wrap:balance}
 :is(#ccs,.ccs) h1{font-size:clamp(46px,5vw,76px);line-height:1;margin:14px 0 16px}
@@ -425,9 +428,6 @@ html:not(.js) :is(#ccs,.ccs) .e-up i,.calm :is(#ccs,.ccs) .e-up i{display:none}
 :is(#ccs,.ccs) .stack-card li b small span{display:inline;font-weight:400;white-space:nowrap}
 :is(#ccs,.ccs) .amount{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px 24px 18px;border-top:1px solid #000;font-weight:600;font-size:19px;line-height:1.3}
 :is(#ccs,.ccs) .num{font:400 60px/1 var(--serif);letter-spacing:-.02em;color:var(--red)}
-:is(#ccs,.ccs) .num.soon{font-size:30px;line-height:1.1;letter-spacing:-.01em}
-:is(#ccs,.ccs) .amount:has(.soon){display:block}
-:is(#ccs,.ccs) .amount .soon+p{font-weight:400;font-size:16px;margin-top:6px;color:var(--walnut)}
 :is(#ccs,.ccs) .clock li b{font:600 46px/1 var(--sans);letter-spacing:-.03em;color:var(--ink)}
 :is(#ccs,.ccs) .clock li:last-child b{color:var(--red)}
 :is(#ccs,.ccs) .faqs{grid-template-columns:minmax(0,4fr) minmax(0,7fr);align-items:start}
@@ -690,6 +690,13 @@ html:not(.js) :is(#ccs,.ccs) .picker{display:none}
 :is(#ccs,.ccs) .chat{height:570px}
 :is(#ccs,.ccs) .lane-h{font-size:17px}
 }
+@media(max-width:480px){.waitlist :is(#ccs,.ccs) .nav-buy{padding:16px 15px;letter-spacing:.3px}
+.waitlist :is(#ccs,.ccs) .nav-buy>[aria-hidden]{display:none}
+}
+@media(max-width:400px){.waitlist :is(#ccs,.ccs) .nav-buy{padding:16px 13px;font-size:13px;letter-spacing:0}
+}
+@media(max-width:343px){.waitlist :is(#ccs,.ccs) .nav-buy{padding:16px 9px;font-size:12px}
+}
 @media(max-width:360px){:is(#ccs,.ccs) .nav-in{padding:0 16px}
 :is(#ccs,.ccs) .logo{font-size:21px}
 :is(#ccs,.ccs) .nav-buy{padding:16px 22px}
@@ -719,3 +726,24 @@ html:not(.js) :is(#ccs,.ccs) .picker{display:none}
 html{scroll-behavior:auto!important} /* Nova glides to links; the approved page goes straight there */
 #section-ccs_menu{position:sticky;top:0;z-index:50}
 #section-ccs_menu .ccs{overflow:visible}
+/* the waitlist pop-up: Kajabi's own modal and form (modal.json), in the site's approved pop-up look */
+#modal-ccs_waitlist{border:1px solid #e7e3d9!important;border-radius:16px!important;background:#fff;color:#1e1e1e;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;font:400 16px/1.5 'CCS Inter',system-ui,sans-serif}
+html:has(#modal-ccs_waitlist[open]){overflow:hidden;scrollbar-gutter:stable}
+#modal-ccs_waitlist>div{padding:48px 40px 40px!important;gap:0!important}
+#modal-ccs_waitlist .nova-block{width:100%!important;padding:0!important;margin:0!important;text-align:center!important}
+#modal-ccs_waitlist .nova-modal__close{width:44px;height:44px;padding:0!important;color:#1e1e1e!important}
+#modal-ccs_waitlist .cc-eye{font:700 14px/1.4 'Clash Display','CCS Inter',sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase;color:#1e1e1e!important;margin:0 0 14px!important}
+#modal-ccs_waitlist h2{font:400 40px/1.05 'Instrument Serif',Georgia,serif!important;letter-spacing:-.01em!important;color:#1e1e1e!important;text-align:center!important;margin:0 0 26px!important}
+#modal-ccs_waitlist h2 em{font-style:italic!important;color:#bd1b1b!important}
+#modal-ccs_waitlist form label{font:400 14px/1.4 'CCS Inter',sans-serif!important;color:#1e1e1e!important;margin:0 0 6px 26px!important}
+#modal-ccs_waitlist input[type=email]{display:block;width:100%!important;box-sizing:border-box;height:auto!important;border:1px solid #8a8375!important;border-radius:100px!important;background:#fff!important;font:400 16px/1.4 'CCS Inter',sans-serif!important;padding:16px 26px!important;color:#1e1e1e!important;box-shadow:none!important}
+#modal-ccs_waitlist input::placeholder{color:#6b655a;opacity:1}
+#modal-ccs_waitlist button[type=submit]{display:block;width:100%!important;background:#bd1b1b!important;border:1px solid #000!important;border-radius:100px!important;color:#fff!important;font:400 14px/1.4 'Cousine',monospace!important;letter-spacing:1px!important;text-transform:uppercase!important;padding:18px 26px!important;margin:12px 0 0!important;box-shadow:none!important;cursor:pointer}
+#modal-ccs_waitlist button[type=submit]:after{content:'\00a0\00a0\2192';content:'\00a0\00a0\2192'/''}
+#modal-ccs_waitlist :is(input,button,a):focus-visible{outline:3px solid #1e1e1e!important;outline-offset:3px}
+#modal-ccs_waitlist .disclaimer-text,#modal-ccs_waitlist [data-nova-role=form-disclaimer]{font:400 14px/1.45 'CCS Inter',sans-serif!important;color:#5d574c!important;text-align:center!important;margin:18px 0 0!important}
+#modal-ccs_waitlist input[name=website_url]{display:none!important}
+#modal-ccs_waitlist .cc-note:empty{display:none}#modal-ccs_waitlist .cc-note{margin:14px 0 0;font-size:15px}#modal-ccs_waitlist .cc-note a{color:#bd1b1b;text-decoration:underline}
+#modal-ccs_waitlist .cc-done{outline:none;padding:10px 0}#modal-ccs_waitlist .cc-done svg{width:66px;height:66px;margin:0 auto 20px;display:block;fill:none;stroke:#bd1b1b;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#modal-ccs_waitlist .cc-done h2{margin-bottom:12px!important}#modal-ccs_waitlist .cc-done p{margin:0;color:#4d3b2d}
+@media(max-width:560px){#modal-ccs_waitlist>div{padding:46px 20px 26px!important}#modal-ccs_waitlist h2{font-size:32px!important;margin-bottom:20px!important}}

@@ -21,20 +21,43 @@ function central(t){
   return isNaN(at)?null:at}
 const day=(t,o)=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'long',day:'numeric',...o}).format(t);
 const when=t=>day(t,{weekday:'long',hour:'numeric',minute:'2-digit'})+' Central';
-const up=central(SET.priceGoesUp),shut=central(SET.doorsClose);
-const amount=$('[data-amount]').innerHTML;let last='';
-if(SET.checkoutLink){$$('[data-buy]:not(.nav-buy)').forEach(a=>a.href=SET.checkoutLink);}
+/* A checkout link means open for sale. No link means waitlist, and the sale timers stay quiet */
+const selling=!!SET.checkoutLink,up=central(SET.priceGoesUp),shut=selling?central(SET.doorsClose):null;
+const amount=$('[data-amount]').innerHTML,pay=(small,n)=>`<p>You pay<small>${small}</small></p><p class="num">${n}</p>`;let last='';
+if(selling)$$('[data-buy]:not(.nav-buy)').forEach(a=>a.href=SET.checkoutLink);
+else $$('[data-buy]').forEach(a=>{a.href=SET.waitlistLink||'#price';a.dataset.wait=''});
+waitlist();
+/* The waitlist pop-up is Kajabi's own (the "modals" section on the live page), so the form, its spam check and its list are the real ones.
+   Without it, as in the preview, the same button opens the waitlist page. The form is sent in a hidden frame, so nobody leaves the page */
+function waitlist(){
+  const box=document.getElementById('modal-ccs_waitlist'),form=box&&$('form',box);
+  if(!form||!box.showModal)return;
+  const head=$('h2',box),mail=$('input[type=email]',box),sink=document.createElement('iframe'),note=document.createElement('p');let sent=false,slow;
+  if(head){head.id='h-wait';box.setAttribute('aria-labelledby','h-wait')}
+  if(mail){mail.autocomplete='email';if(!mail.labels.length)mail.setAttribute('aria-label','Your email')}
+  sink.name='cc-wait';sink.title='Waitlist';sink.tabIndex=-1;sink.setAttribute('aria-hidden','true');sink.style.cssText='position:absolute;width:0;height:0;border:0;visibility:hidden';
+  note.className='cc-note';note.setAttribute('role','status');form.append(note);
+  const stuck=()=>{clearTimeout(slow);sent=false;note.innerHTML=`That didn’t go through. <a href="${SET.waitlistLink}">Join on this page</a> instead.`;$$('button[type=submit]',form).forEach(b=>b.disabled=false)};
+  const done=()=>{clearTimeout(slow);sent=false;const d=document.createElement('div'),w=form.closest('.nova-block')||form.parentElement;if(head)head.removeAttribute('id');
+    d.className='cc-done';d.tabIndex=-1;d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><h2 id="h-wait">Success, you’re <em>on the list.</em></h2><p>Thanks for signing up. We’ll email you as soon as this releases.</p>';
+    [...w.parentElement.children].forEach(e=>{e.style.display='none'});w.parentElement.append(d);d.focus()};
+  /* Kajabi answers a good sign-up by going to its confirmation page, and a bad one by staying on the form */
+  sink.addEventListener('load',()=>{if(!sent)return;let at='';try{const l=sink.contentWindow.location;if(l.href==='about:blank')return;at=l.pathname}catch(e){}
+    if(at&&at!==location.pathname&&!at.startsWith('/forms/'))done();else stuck()});
+  box.append(sink);form.target='cc-wait';
+  form.addEventListener('submit',()=>{if(!form.checkValidity())return;sent=true;note.textContent='';clearTimeout(slow);slow=setTimeout(()=>{note.innerHTML=`This is taking a while. You can also <a href="${SET.waitlistLink}">join on this page</a>.`},20000)});
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-wait]');if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(!box.open)box.showModal();if(mail&&mail.offsetParent)mail.focus({preventScroll:true})})}
 function clocks(){
-  const now=Date.now(),closed=shut&&now>=shut,upOn=up&&now<up&&!closed,shutOn=shut&&now<shut,list=[];
+  const now=Date.now(),closed=shut&&now>=shut,upOn=selling&&up&&now<up&&!closed,raised=up&&now>=up,shutOn=shut&&now<shut,list=[];
   if(upOn)list.push(['Price goes up',up,'It goes to $67 on ']);if(shutOn)list.push(['Doors close',shut,'']);
-  const state=[closed,upOn,shutOn].map(Number).join('');
+  const state=[closed,upOn,shutOn,raised].map(Number).join('');
   if(state!==last){last=state;
-    $('[data-amount]').innerHTML=upOn?'<p class="num soon">The price goes to $67 on '+day(up)+'.</p><p>One-time payment for all of it.</p>':amount;
+    $('[data-amount]').innerHTML=raised?pay('One-time payment','$67'):upOn?pay('Launch price until '+day(up),'$47'):amount;
     $('#clocks').innerHTML=list.map(([n,t,x])=>`<div class="clock" role="timer" aria-label="${n}"><p>${n}</p><p>${x}${when(t)}</p><ol>${['days','hours','minutes','seconds'].map(u=>`<li><b></b>${u}</li>`).join('')}</ol></div>`).join('');
     if(closed){const link=SET.waitlistLink;
       $$('[data-buy]').forEach(a=>{const p=document.createElement(a.classList.contains('nav-buy')?'span':'div');
         if(a.classList.contains('nav-buy')){p.className='nav-shut';p.textContent='Doors are closed'}
-        else{p.className='shut';p.innerHTML='<b>The doors are closed right now.</b>'+(link?`<a href="${link}">Join the waitlist</a> and I’ll email you when they open again.`:'<a href="mailto:it@thestartupmom.com?subject=Command%20Center">Email me</a> if you’d like to know when they open again.')}
+        else{p.className='shut';p.innerHTML='<b>The doors are closed right now.</b>'+(link?`<a href="${link}" data-wait>Join the waitlist</a> and I’ll email you when they open again.`:'<a href="mailto:it@thestartupmom.com?subject=Command%20Center">Email me</a> if you’d like to know when they open again.')}
         a.replaceWith(p)});}
     const strip=$('#strip'),first=list.slice().sort((a,b)=>a[1]-b[1])[0];strip.hidden=!first&&!closed;
     strip.innerHTML=closed?'The doors to Command Center are closed right now.':first?`<span>${first[0]==='Doors close'?'Doors close in':'The price goes up in'}</span><b></b>`:'';strip._t=first&&first[1];document.documentElement.style.setProperty('--strip',strip.offsetHeight+'px');dispatchEvent(new Event('resize'))}
@@ -197,7 +220,9 @@ async function runHero(){
    It runs on time, not on scroll, so it is always smooth ═══ */
 function runEnd(){const w=$('#endLap');w.style.setProperty('--dk','.885');const lap=Laptop(w,'e');let F,G,p=calm?1:0,run=0;const MS=2300,wave=t=>(1-Math.cos(Math.PI*cl(t)))/2;
   const draw=()=>{const lid=wave(p/.5),e=wave((p-.06)/.94),m=k=>mix(F[k],G[k],e);lap.pose({x:m('x'),y:m('y'),s:m('s'),rx:m('rx')},mix(-20,-180,e),mix(13,-89.2,lid));lap.shine(e)};
-  const size=()=>{const W=w.clientWidth,H=w.clientHeight,all=[-20,-50,-80,-110,-140,-180];F=lap.fit(W,H,{l:10,r:W-10,t:6,b:H-10},-24,[-20],13,.885);G=lap.fit(W,H,{l:0,r:W,t:4,b:H-4},-38,all,-89.2,.885);const q=lap.reach(W,H,G.x,G.y,G.s,-38,-180,-89.2,.885);G.x+=W/2-(q.l+q.r)/2;G.y+=H/2-(q.t+q.b)/2;draw()};size();addEventListener('resize',size);if(calm)return;
+  const size=()=>{const W=w.clientWidth,H=w.clientHeight,all=[-20,-50,-80,-110,-140,-180];F=lap.fit(W,H,{l:10,r:W-10,t:6,b:H-10},-24,[-20],13,.885);G=lap.fit(W,H,{l:0,r:W,t:4,b:H-4},-38,all,-89.2,.885);const q=lap.reach(W,H,G.x,G.y,G.s,-38,-180,-89.2,.885);G.x+=W/2-(q.l+q.r)/2;G.y+=H/2-(q.t+q.b)/2;draw()};size();
+  /* Safari can get here before the styles do, so the space is measured again whenever it changes */
+  new ResizeObserver(size).observe(w);if(calm)return;
   const go=()=>{if(run||p===1)return;run=1;let t0=0;const f=t=>{if(!run)return;t0=t0||t;p=cl((t-t0)/MS);draw();p<1?requestAnimationFrame(f):run=0};requestAnimationFrame(f)};
   replay(w,.6,go,()=>{run=0;p=0;draw()})}
 
